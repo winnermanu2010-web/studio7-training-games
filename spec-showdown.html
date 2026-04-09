@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spec Showdown - Apple Training</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Sarabun', -apple-system, sans-serif;
+            background: linear-gradient(135deg, #f5f5f7 0%, #e8e8ed 100%);
+            min-height: 100vh; padding: 20px;
+        }
+        .container { max-width: 1000px; margin: 0 auto; }
+        .card { background: white; border-radius: 20px; padding: 40px; box-shadow: 0 10px 40px rgba(0,0,0,0.1); }
+        h1 { text-align: center; color: #1d1d1f; margin-bottom: 20px; }
+        .input { width: 100%; padding: 12px; font-size: 16px; border: 2px solid #d2d2d7; border-radius: 8px; margin-bottom: 15px; }
+        .btn {
+            background: linear-gradient(135deg, #0071e3 0%, #005bb5 100%);
+            color: white; border: none; padding: 14px 32px; font-size: 16px;
+            border-radius: 10px; cursor: pointer; font-weight: 600;
+        }
+        .timer { font-size: 24px; font-weight: 700; color: #0071e3; text-align: center; margin: 20px 0; }
+        .timer.warning { color: #ff3b30; }
+        .game-area { display: grid; grid-template-columns: 1fr 1fr; gap: 30px; margin-top: 20px; }
+        .product-card {
+            background: #f5f5f7; border: 3px solid #d2d2d7; border-radius: 16px;
+            padding: 20px; min-height: 180px;
+        }
+        .product-card.drag-over { border-color: #0071e3; background: #e8f4fd; }
+        .product-name { font-size: 20px; font-weight: 700; margin-bottom: 10px; }
+        .spec-chip {
+            background: linear-gradient(135deg, #0071e3 0%, #005bb5 100%);
+            color: white; padding: 10px 16px; border-radius: 20px; margin: 5px;
+            display: inline-block; cursor: grab; font-size: 14px;
+        }
+        .spec-chip.placed { background: #86868b; cursor: default; font-size: 12px; padding: 6px 12px; }
+        .spec-chip.correct { background: #34c759; }
+        .spec-chip.wrong { background: #ff3b30; }
+        .score { font-size: 48px; font-weight: 700; color: #0071e3; text-align: center; margin: 20px 0; }
+        .hidden { display: none; }
+        @media (max-width: 768px) { .game-area { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>🎮 Spec Showdown</h1>
+            <div id="start">
+                <input type="text" id="playerName" class="input" placeholder="กรอกชื่อของคุณ">
+                <button class="btn" onclick="startGame()">เริ่มเกม</button>
+                <p style="text-align:center;margin-top:20px;color:#86868b;">
+                    <a href="index.html" style="color:#0071e3;">← กลับหน้าหลัก</a>
+                </p>
+            </div>
+            <div id="game" class="hidden">
+                <div class="timer" id="timer">10:00</div>
+                <div class="game-area">
+                    <div>
+                        <h3 style="margin-bottom:15px;">ผลิตภัณฑ์</h3>
+                        <div id="products"></div>
+                    </div>
+                    <div>
+                        <h3 style="margin-bottom:15px;">ลากสเปคไปวาง</h3>
+                        <div id="specs"></div>
+                    </div>
+                </div>
+            </div>
+            <div id="end" class="hidden">
+                <div class="score" id="finalScore">0</div>
+                <p style="text-align:center;font-size:18px;color:#86868b;">คะแนนรวม</p>
+                <button class="btn" onclick="location.reload()" style="display:block;margin:20px auto;">เล่นอีกครั้ง</button>
+                <p style="text-align:center;margin-top:20px;">
+                    <a href="index.html" style="color:#0071e3;">← กลับหน้าหลัก</a>
+                </p>
+            </div>
+        </div>
+    </div>
+    <script>
+        const PRODUCTS = [
+            { id: 'iphone', name: 'iPhone 17 Pro', specs: ['กล้อง 48MP', 'ชิป A18 Pro', 'โครงไทเทเนียม', 'จอ 6.3"', 'Camera Control'] },
+            { id: 'mac', name: 'MacBook Air M3', specs: ['ชิป M3', 'แบตเตอรี่ 18 ชม.', 'จอ 13" หรือ 15"', 'ไร้พัดลม', 'MagSafe'] },
+            { id: 'ipad', name: 'iPad Pro M4', specs: ['ชิป M4', 'จอ OLED', 'บาง 5.1 มม.', 'Apple Pencil Pro'] }
+        ];
+        
+        const ALL_SPECS = PRODUCTS.flatMap(p => p.specs);
+        let state = { player: '', score: 0, correct: 0, placements: {}, timeLeft: 600, timer: null, draggedSpec: null };
+        
+        function startGame() {
+            const name = document.getElementById('playerName').value.trim();
+            if (!name) { alert('กรุณากรอกชื่อ'); return; }
+            state.player = name;
+            document.getElementById('start').classList.add('hidden');
+            document.getElementById('game').classList.remove('hidden');
+            initGame();
+            startTimer();
+        }
+        
+        function startTimer() {
+            state.timer = setInterval(() => {
+                state.timeLeft--;
+                const m = Math.floor(state.timeLeft / 60);
+                const s = state.timeLeft % 60;
+                const el = document.getElementById('timer');
+                el.textContent = `${m}:${s.toString().padStart(2, '0')}`;
+                if (state.timeLeft <= 60) el.classList.add('warning');
+                if (state.timeLeft <= 0) { clearInterval(state.timer); endGame(); }
+            }, 1000);
+        }
+        
+        function initGame() {
+            let html = '';
+            PRODUCTS.forEach(p => {
+                html += `<div class="product-card" data-id="${p.id}" ondragover="allowDrop(event)" ondrop="drop(event)">
+                    <div class="product-name">${p.name}</div>
+                    <div id="dropped-${p.id}"></div>
+                </div>`;
+            });
+            document.getElementById('products').innerHTML = html;
+            
+            const shuffled = ALL_SPECS.sort(() => Math.random() - 0.5);
+            html = shuffled.map(s => 
+                `<span class="spec-chip" draggable="true" ondragstart="drag(event)" data-spec="${s}">${s}</span>`
+            ).join('');
+            document.getElementById('specs').innerHTML = html;
+        }
+        
+        function drag(e) {
+            state.draggedSpec = e.target.dataset.spec;
+        }
+        
+        function allowDrop(e) {
+            e.preventDefault();
+            e.currentTarget.classList.add('drag-over');
+        }
+        
+        function drop(e) {
+            e.preventDefault();
+            const card = e.currentTarget;
+            card.classList.remove('drag-over');
+            const productId = card.dataset.id;
+            const spec = state.draggedSpec;
+            
+            if (!spec || state.placements[spec]) return;
+            
+            const product = PRODUCTS.find(p => p.id === productId);
+            const isCorrect = product.specs.includes(spec);
+            
+            state.placements[spec] = productId;
+            
+            const draggedEl = document.querySelector(`.spec-chip[data-spec="${spec}"]`);
+            if (draggedEl) draggedEl.remove();
+            
+            const chip = document.createElement('span');
+            chip.className = 'spec-chip placed ' + (isCorrect ? 'correct' : 'wrong');
+            chip.textContent = spec;
+            document.getElementById(`dropped-${productId}`).appendChild(chip);
+            
+            if (isCorrect) {
+                state.score += 10;
+                state.correct++;
+            } else {
+                state.score = Math.max(0, state.score - 3);
+            }
+            
+            if (Object.keys(state.placements).length === ALL_SPECS.length) {
+                setTimeout(endGame, 1000);
+            }
+        }
+        
+        function endGame() {
+            clearInterval(state.timer);
+            const timeTaken = 600 - state.timeLeft;
+            const accuracyScore = Math.round((state.correct / ALL_SPECS.length) * 1000);
+            const speedScore = Math.round((state.timeLeft / 600) * 600);
+            const finalScore = Math.round(accuracyScore + speedScore);
+            
+            document.getElementById('game').classList.add('hidden');
+            document.getElementById('end').classList.remove('hidden');
+            document.getElementById('finalScore').textContent = finalScore;
+            
+            let scores = JSON.parse(localStorage.getItem('appleTrainingScores') || '[]');
+            scores.push({
+                player: state.player,
+                game: 'Spec Showdown',
+                correct: state.correct,
+                total: ALL_SPECS.length,
+                timeTaken,
+                timeLimit: 600,
+                streak: 0,
+                score: finalScore,
+                date: Date.now()
+            });
+            localStorage.setItem('appleTrainingScores', JSON.stringify(scores));
+        }
+    </script>
+</body>
+</html>

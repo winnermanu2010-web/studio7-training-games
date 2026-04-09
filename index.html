@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Studio7 Training Games - ชุดเกมฝึกอบรมทีมขาย</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * { 
+            margin: 0; 
+            padding: 0; 
+            box-sizing: border-box; 
+        }
+        
+        body {
+            font-family: 'Sarabun', -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
+            background: #000;
+            color: #f5f5f7;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+        
+        /* Animated gradient background */
+        .bg-gradient {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: linear-gradient(135deg, #000 0%, #1a1a1a 50%, #000 100%);
+            animation: gradientShift 15s ease infinite;
+        }
+        
+        .bg-gradient::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(0,113,227,0.15) 0%, transparent 70%);
+            animation: rotate 30s linear infinite;
+        }
+        
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+        
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+        
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(40px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        @keyframes shimmer {
+            0% { background-position: -1000px 0; }
+            100% { background-position: 1000px 0; }
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        
+        /* Hero Section */
+        .hero {
+            min-height: 70vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 100px 20px 80px;
+            position: relative;
+            animation: fadeInUp 1s ease-out;
+        }
+        
+        .hero h1 {
+            font-size: clamp(48px, 8vw, 96px);
+            font-weight: 700;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #0071e3 0%, #00c7be 50%, #0071e3 100%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: shimmer 3s linear infinite;
+            letter-spacing: -0.02em;
+            line-height: 1.1;
+        }
+        
+        .hero .subtitle {
+            font-size: clamp(18px, 3vw, 28px);
+            color: #86868b;
+            font-weight: 300;
+            max-width: 800px;
+            line-height: 1.5;
+            animation: fadeInUp 1s ease-out 0.2s both;
+        }
+        
+        .hero .cta {
+            margin-top: 40px;
+            animation: fadeInUp 1s ease-out 0.4s both;
+        }
+        
+        .scroll-indicator {
+            position: absolute;
+            bottom: 40px;
+            left: 50%;
+            transform: translateX(-50%);
+            animation: float 3s ease-in-out infinite;
+            opacity: 0.5;
+        }
+        
+        .scroll-indicator::after {
+            content: '↓';
+            font-size: 32px;
+            color: #0071e3;
+        }
+        
+        /* Game Card Section */
+        .games-section {
+            padding: 80px 0;
+            animation: fadeInUp 1s ease-out 0.6s both;
+        }
+        
+        .section-title {
+            font-size: clamp(32px, 5vw, 48px);
+            font-weight: 700;
+            text-align: center;
+            margin-bottom: 60px;
+            background: linear-gradient(135deg, #f5f5f7 0%, #86868b 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .game-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 28px;
+            padding: 60px;
+            text-align: center;
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            text-decoration: none;
+            color: #f5f5f7;
+            display: block;
+            position: relative;
+            overflow: hidden;
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        .game-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent);
+            transition: left 0.5s;
+        }
+        
+        .game-card:hover::before {
+            left: 100%;
+        }
+        
+        .game-card:hover {
+            transform: translateY(-15px) scale(1.02);
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(0, 113, 227, 0.5);
+            box-shadow: 0 30px 80px rgba(0, 113, 227, 0.3);
+        }
+        
+        .game-icon {
+            font-size: 80px;
+            margin-bottom: 30px;
+            display: inline-block;
+            animation: pulse 2s ease-in-out infinite;
+        }
+        
+        .game-title {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #f5f5f7 0%, #86868b 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .game-description {
+            font-size: 18px;
+            color: #86868b;
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+        
+        .game-meta {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .meta-item {
+            text-align: center;
+        }
+        
+        .meta-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #0071e3;
+            display: block;
+            margin-bottom: 5px;
+        }
+        
+        .meta-label {
+            font-size: 14px;
+            color: #86868b;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        /* Dashboard Section */
+        .dashboard-section {
+            padding: 80px 0 120px;
+            animation: fadeInUp 1s ease-out 0.8s both;
+        }
+        
+        .dashboard-container {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(30px);
+            -webkit-backdrop-filter: blur(30px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 28px;
+            padding: 60px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+        
+        .dashboard-header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+        
+        .dashboard-header h2 {
+            font-size: clamp(32px, 5vw, 48px);
+            font-weight: 700;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, #0071e3 0%, #00c7be 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .clear-btn {
+            background: linear-gradient(135deg, #ff3b30 0%, #ff6b6b 100%);
+            color: white;
+            border: none;
+            padding: 14px 32px;
+            border-radius: 980px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            font-family: 'Sarabun', sans-serif;
+            transition: all 0.3s;
+            box-shadow: 0 4px 20px rgba(255, 59, 48, 0.3);
+        }
+        
+        .clear-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 30px rgba(255, 59, 48, 0.5);
+        }
+        
+        .clear-btn:active {
+            transform: scale(0.98);
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 24px;
+            margin-bottom: 50px;
+        }
+        
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            padding: 32px;
+            border-radius: 20px;
+            text-align: center;
+            transition: all 0.3s;
+        }
+        
+        .stat-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateY(-5px);
+        }
+        
+        .stat-value {
+            font-size: 48px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #0071e3 0%, #00c7be 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            color: #86868b;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        .chart-container {
+            margin: 50px 0;
+            padding: 30px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .leaderboard-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0 8px;
+        }
+        
+        .leaderboard-table thead th {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 16px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 14px;
+            color: #86868b;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            border: none;
+        }
+        
+        .leaderboard-table thead th:first-child {
+            border-radius: 12px 0 0 12px;
+        }
+        
+        .leaderboard-table thead th:last-child {
+            border-radius: 0 12px 12px 0;
+        }
+        
+        .leaderboard-table tbody tr {
+            background: rgba(255, 255, 255, 0.03);
+            transition: all 0.3s;
+        }
+        
+        .leaderboard-table tbody tr:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: scale(1.01);
+        }
+        
+        .leaderboard-table tbody td {
+            padding: 20px 16px;
+            border: none;
+            color: #f5f5f7;
+        }
+        
+        .leaderboard-table tbody tr td:first-child {
+            border-radius: 12px 0 0 12px;
+        }
+        
+        .leaderboard-table tbody tr td:last-child {
+            border-radius: 0 12px 12px 0;
+        }
+        
+        .rank {
+            font-weight: 700;
+            font-size: 18px;
+            background: linear-gradient(135deg, #0071e3 0%, #00c7be 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .accuracy-high { color: #34c759; font-weight: 600; }
+        .accuracy-medium { color: #ff9500; font-weight: 600; }
+        .accuracy-low { color: #ff3b30; font-weight: 600; }
+        
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            color: #86868b;
+            font-size: 18px;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .hero {
+                padding: 60px 20px 40px;
+                min-height: 60vh;
+            }
+            
+            .game-card {
+                padding: 40px 30px;
+            }
+            
+            .game-meta {
+                flex-direction: column;
+                gap: 20px;
+            }
+            
+            .dashboard-container {
+                padding: 30px 20px;
+            }
+            
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .leaderboard-table {
+                font-size: 14px;
+            }
+            
+            .leaderboard-table thead th,
+            .leaderboard-table tbody td {
+                padding: 12px 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-gradient"></div>
+    
+    <!-- Hero Section -->
+    <section class="hero">
+        <h1>Training Games</h1>
+        <p class="subtitle">ชุดเกมฝึกอบรมความรู้ผลิตภัณฑ์ Apple สำหรับทีมขาย<br>พัฒนาทักษะการขายด้วยประสบการณ์การเรียนรู้แบบ Interactive</p>
+        <div class="scroll-indicator"></div>
+    </section>
+    
+    <!-- Games Section -->
+    <section class="games-section">
+        <div class="container">
+            <h2 class="section-title">เริ่มต้นการเรียนรู้</h2>
+            
+            <a href="customer-journey.html" class="game-card">
+                <div class="game-icon">🎯</div>
+                <div class="game-title">Customer Journey</div>
+                <div class="game-description">
+                    วิเคราะห์ความต้องการของลูกค้า เลือกสินค้าที่เหมาะสม<br>
+                    และสร้าง pitch ที่โน้มน้าวใจได้อย่างมืออาชีพ
+                </div>
+                <div class="game-meta">
+                    <div class="meta-item">
+                        <span class="meta-value">5</span>
+                        <span class="meta-label">ลูกค้า</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-value">15</span>
+                        <span class="meta-label">นาที</span>
+                    </div>
+                    <div class="meta-item">
+                        <span class="meta-value">1</span>
+                        <span class="meta-label">ผู้เล่น</span>
+                    </div>
+                </div>
+            </a>
+        </div>
+    </section>
+    
+    <!-- Dashboard Section -->
+    <section class="dashboard-section">
+        <div class="container">
+            <div class="dashboard-container">
+                <div class="dashboard-header">
+                    <h2>📊 Dashboard & Leaderboard</h2>
+                    <button onclick="clearAllScores()" class="clear-btn">
+                        🗑️ เคลียร์คะแนนทั้งหมด
+                    </button>
+                </div>
+                
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-value" id="totalSessions">0</div>
+                        <div class="stat-label">เกมที่เล่นทั้งหมด</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="avgScore">0</div>
+                        <div class="stat-label">คะแนนเฉลี่ย</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="avgAccuracy">0%</div>
+                        <div class="stat-label">ความแม่นยำเฉลี่ย</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-value" id="topStreak">0</div>
+                        <div class="stat-label">Streak สูงสุด</div>
+                    </div>
+                </div>
+                
+                <div class="chart-container">
+                    <canvas id="scoreChart"></canvas>
+                </div>
+                
+                <table class="leaderboard-table">
+                    <thead>
+                        <tr>
+                            <th>อันดับ</th>
+                            <th>ผู้เล่น</th>
+                            <th>เกม</th>
+                            <th>คะแนน</th>
+                            <th>ความแม่นยำ</th>
+                            <th>Streak</th>
+                            <th>วันที่</th>
+                        </tr>
+                    </thead>
+                    <tbody id="leaderboardBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        function loadDashboard() {
+            const scores = JSON.parse(localStorage.getItem('appleTrainingScores') || '[]');
+            
+            if (scores.length === 0) {
+                document.getElementById('leaderboardBody').innerHTML = 
+                    '<tr><td colspan="7" class="empty-state">ยังไม่มีคะแนน เริ่มเล่นเกมเพื่อบันทึกคะแนนของคุณ!</td></tr>';
+                return;
+            }
+            
+            // Stats
+            document.getElementById('totalSessions').textContent = scores.length;
+            const avgScore = Math.round(scores.reduce((sum, s) => sum + s.score, 0) / scores.length);
+            document.getElementById('avgScore').textContent = avgScore;
+            const avgAcc = Math.round(scores.reduce((sum, s) => sum + (s.correct / s.total * 100), 0) / scores.length);
+            document.getElementById('avgAccuracy').textContent = avgAcc + '%';
+            const topStreak = Math.max(...scores.map(s => s.streak || 0));
+            document.getElementById('topStreak').textContent = topStreak;
+            
+            // Leaderboard
+            const sortedScores = [...scores].sort((a, b) => b.score - a.score).slice(0, 20);
+            let html = '';
+            sortedScores.forEach((score, index) => {
+                const accuracy = Math.round((score.correct / score.total) * 100);
+                const accClass = accuracy >= 80 ? 'accuracy-high' : accuracy >= 60 ? 'accuracy-medium' : 'accuracy-low';
+                const date = new Date(score.date).toLocaleDateString('th-TH', { year: 'numeric', month: 'short', day: 'numeric' });
+                
+                html += `
+                    <tr>
+                        <td class="rank">#${index + 1}</td>
+                        <td>${score.player}</td>
+                        <td>${score.game}</td>
+                        <td><strong>${score.score}</strong></td>
+                        <td class="${accClass}">${accuracy}%</td>
+                        <td>${score.streak || 0}</td>
+                        <td>${date}</td>
+                    </tr>
+                `;
+            });
+            document.getElementById('leaderboardBody').innerHTML = html;
+            
+            // Chart
+            const top10 = sortedScores.slice(0, 10);
+            const ctx = document.getElementById('scoreChart').getContext('2d');
+            new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: top10.map(s => s.player),
+                    datasets: [{
+                        label: 'คะแนน',
+                        data: top10.map(s => s.score),
+                        backgroundColor: 'rgba(0, 113, 227, 0.8)',
+                        borderColor: 'rgba(0, 199, 190, 1)',
+                        borderWidth: 2,
+                        borderRadius: 12
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { 
+                            display: false 
+                        },
+                        title: { 
+                            display: true, 
+                            text: 'Top 10 คะแนนสูงสุด', 
+                            font: { 
+                                size: 20, 
+                                weight: 'bold',
+                                family: 'Sarabun'
+                            },
+                            color: '#f5f5f7'
+                        }
+                    },
+                    scales: {
+                        y: { 
+                            beginAtZero: true, 
+                            max: 2000,
+                            ticks: { color: '#86868b' },
+                            grid: { color: 'rgba(255, 255, 255, 0.1)' }
+                        },
+                        x: {
+                            ticks: { color: '#86868b' },
+                            grid: { display: false }
+                        }
+                    }
+                }
+            });
+        }
+        
+        function clearAllScores() {
+            const password = prompt('กรุณาใส่รหัสผ่านเพื่อเคลียร์คะแนน:');
+            if (password === 'admin123') {
+                if (confirm('คุณแน่ใจหรือไม่ที่จะลบคะแนนทั้งหมด? การกระทำนี้ไม่สามารถย้อนกลับได้')) {
+                    localStorage.removeItem('appleTrainingScores');
+                    alert('เคลียร์คะแนนเรียบร้อยแล้ว');
+                    location.reload();
+                }
+            } else if (password !== null) {
+                alert('รหัสผ่านไม่ถูกต้อง');
+            }
+        }
+        
+        window.addEventListener('DOMContentLoaded', loadDashboard);
+    </script>
+</body>
+</html>

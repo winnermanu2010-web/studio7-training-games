@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Customer Journey - Studio7 Training</title>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Sarabun',-apple-system,sans-serif;background:#000;color:#f5f5f7;min-height:100vh;padding:20px;-webkit-font-smoothing:antialiased}
+.bg-gradient{position:fixed;top:0;left:0;width:100%;height:100%;z-index:-1;background:linear-gradient(135deg,#000 0%,#1a1a1a 50%,#000 100%);animation:gradientShift 15s ease infinite}
+.bg-gradient::before{content:'';position:absolute;top:-50%;left:-50%;width:200%;height:200%;background:radial-gradient(circle,rgba(0,113,227,0.15) 0%,transparent 70%);animation:rotate 30s linear infinite}
+@keyframes gradientShift{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
+@keyframes rotate{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes fadeInUp{from{opacity:0;transform:translateY(40px)}to{opacity:1;transform:translateY(0)}}
+.container{max-width:900px;margin:0 auto;animation:fadeInUp 0.8s ease-out}
+.card{background:rgba(255,255,255,0.05);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,0.1);border-radius:28px;padding:40px;box-shadow:0 20px 60px rgba(0,0,0,0.5);margin-bottom:20px}
+h1{text-align:center;font-size:48px;font-weight:700;margin-bottom:15px;background:linear-gradient(135deg,#0071e3 0%,#00c7be 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.subtitle{text-align:center;color:#86868b;margin-bottom:30px;font-size:18px}
+.input{width:100%;padding:16px;font-size:16px;border:2px solid rgba(255,255,255,0.2);border-radius:12px;margin-bottom:20px;background:rgba(255,255,255,0.05);color:#f5f5f7;font-family:'Sarabun',sans-serif;transition:all 0.3s}
+.input:focus{outline:none;border-color:#0071e3;background:rgba(255,255,255,0.08)}
+.btn{background:linear-gradient(135deg,#0071e3 0%,#005bb5 100%);color:white;border:none;padding:16px 40px;font-size:16px;border-radius:980px;cursor:pointer;font-weight:600;font-family:'Sarabun',sans-serif;transition:all 0.3s;box-shadow:0 4px 20px rgba(0,113,227,0.4)}
+.btn:hover{transform:scale(1.05);box-shadow:0 6px 30px rgba(0,113,227,0.6)}
+.btn:active{transform:scale(0.98)}
+.link{color:#0071e3;text-decoration:none;transition:color 0.3s}
+.link:hover{color:#00c7be}
+.timer{font-size:32px;font-weight:700;background:linear-gradient(135deg,#0071e3 0%,#00c7be 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-align:center;margin:20px 0}
+.timer.warning{background:linear-gradient(135deg,#ff3b30 0%,#ff6b6b 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.customer-card{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.1);padding:30px;border-radius:20px;margin-bottom:30px}
+.customer-avatar{font-size:80px;text-align:center;margin-bottom:20px}
+.customer-name{font-size:28px;font-weight:700;text-align:center;margin-bottom:15px;color:#f5f5f7}
+.customer-info{font-size:16px;line-height:2;color:#86868b}
+.customer-info strong{color:#0071e3;font-weight:600}
+.progress-steps{display:flex;justify-content:space-between;margin:30px 0;gap:15px}
+.step{flex:1;text-align:center;padding:16px;background:rgba(255,255,255,0.05);border-radius:12px;font-size:14px;font-weight:600;color:#86868b;border:1px solid rgba(255,255,255,0.1);transition:all 0.3s}
+.step.active{background:linear-gradient(135deg,#0071e3 0%,#005bb5 100%);color:white;border-color:#0071e3}
+.step.completed{background:linear-gradient(135deg,#34c759 0%,#30d158 100%);color:white;border-color:#34c759}
+.step-title{font-size:22px;font-weight:700;margin:25px 0;color:#f5f5f7}
+.option-btn{display:block;width:100%;padding:18px 20px;margin:12px 0;background:rgba(255,255,255,0.05);border:2px solid rgba(255,255,255,0.2);border-radius:12px;cursor:pointer;text-align:left;font-size:16px;color:#f5f5f7;font-family:'Sarabun',sans-serif;transition:all 0.3s}
+.option-btn:hover:not(:disabled){border-color:#0071e3;transform:translateX(8px);background:rgba(0,113,227,0.1)}
+.option-btn:disabled{cursor:not-allowed;opacity:0.5}
+.option-btn.selected{border-color:#0071e3;background:rgba(0,113,227,0.2)}
+.option-btn.correct{background:linear-gradient(135deg,#34c759 0%,#30d158 100%);border-color:#34c759;color:white}
+.option-btn.wrong{background:linear-gradient(135deg,#ff3b30 0%,#ff6b6b 100%);border-color:#ff3b30;color:white}
+.feedback{margin-top:25px;padding:20px;border-radius:12px;display:none;font-size:16px;line-height:1.6}
+.feedback.show{display:block;animation:fadeInUp 0.5s ease-out}
+.feedback.correct{background:rgba(52,199,89,0.2);border:1px solid rgba(52,199,89,0.5);color:#34c759}
+.feedback.wrong{background:rgba(255,59,48,0.2);border:1px solid rgba(255,59,48,0.5);color:#ff6b6b}
+.price{color:#0071e3;font-weight:700}
+.score{font-size:64px;font-weight:700;background:linear-gradient(135deg,#0071e3 0%,#00c7be 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;text-align:center;margin:30px 0}
+.report{background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.1);padding:25px;border-radius:16px;margin:25px 0}
+.report h3{margin-bottom:20px;color:#f5f5f7;font-size:24px}
+.report-item{padding:15px 0;border-bottom:1px solid rgba(255,255,255,0.1);color:#86868b;font-size:16px}
+.report-item:last-child{border-bottom:none}
+.report-item strong{color:#f5f5f7;font-weight:600}
+.hidden{display:none}
+@media(max-width:768px){
+h1{font-size:36px}
+.card{padding:25px}
+.customer-avatar{font-size:64px}
+.progress-steps{flex-direction:column;gap:10px}
+.option-btn{padding:15px}
+}
+</style>
+</head>
+<body>
+<div class="bg-gradient"></div>
+<div class="container">
+<div class="card">
+<h1>🎯 Customer Journey</h1>
+<p class="subtitle">วิเคราะห์ลูกค้า → เลือกสินค้า → สร้าง Pitch</p>
+<div id="start">
+<input type="text" id="playerName" class="input" placeholder="กรอกชื่อของคุณ">
+<button class="btn" onclick="startGame()" style="display:block;margin:0 auto">เริ่มเกม</button>
+<p style="text-align:center;margin-top:25px;color:#86868b"><a href="index.html" class="link">← กลับหน้าหลัก</a></p>
+</div>
+<div id="game" class="hidden">
+<div class="timer" id="timer">15:00</div>
+<div id="gameContent"></div>
+</div>
+<div id="end" class="hidden">
+<div class="score" id="finalScore">0</div>
+<p style="text-align:center;font-size:20px;color:#86868b;margin-bottom:25px">คะแนนรวม</p>
+<div class="report" id="report"></div>
+<button class="btn" onclick="location.reload()" style="display:block;margin:25px auto">เล่นอีกครั้ง</button>
+<p style="text-align:center;margin-top:25px"><a href="index.html" class="link">← กลับหน้าหลัก</a></p>
+</div>
+</div>
+</div>
+<script>
+const CUSTOMERS=[
+{id:1,name:'น้องมินท์',avatar:'👩‍🎓',job:'นักศึกษาปี 3',budget:25000,needs:'ทำ thesis + ดูหนัง',concern:'ไม่เคยใช้ Mac',
+analysis:['ต้องการเครื่องที่ใช้งานพื้นฐานได้','งบประมาณจำกัด','ต้องการเข้า ecosystem Apple','ไม่ต้องการสเปคสูงมาก','ต้องการความคุ้มค่า'],
+correctAnalysis:[0,1,4],
+products:[
+{name:'iPad Air M4',price:20900,reason:'ไม่เหมาะ - ไม่ใช่ Mac ทำ thesis ยาก'},
+{name:'MacBook Air M4',price:34900,reason:'ดี แต่เกินงบเล็กน้อย'},
+{name:'MacBook Neo',price:20900,reason:'ดีที่สุด - ราคาพอดี รองรับ AI ครบ เข้า ecosystem ได้'},
+{name:'Mac mini M2',price:20900,reason:'ไม่เหมาะ - ไม่พกพาได้'}
+],bestProduct:2,
+pitches:[
+'MacBook Neo ราคาเพียง 20,900 บาท ถูกที่สุดในตระกูล Mac พกพาได้ มี AI ครบ เหมาะกับนักศึกษา',
+'MacBook Neo เป็น Mac รุ่นใหม่ล่าสุด มีสเปคสูง เหมาะกับการทำงานหนัก',
+'ถ้าอยากได้ Mac ที่ดีที่สุด แนะนำ MacBook Pro M5 ครับ'
+],bestPitch:0},
+{id:2,name:'คุณวิทย์',avatar:'📸',job:'ช่างภาพฟรีแลนซ์',budget:45000,needs:'ถ่ายงานแต่งงาน ต้องการ zoom ไกล',concern:'ต้องการคุณภาพสูง',
+analysis:['ต้องการกล้อง telephoto ที่ดี','ต้องการถ่าย ProRes','งบประมาณเพียงพอ','ต้องการ iPhone','ต้องการแท็บเล็ต'],
+correctAnalysis:[0,1,3],
+products:[
+{name:'iPhone 17',price:27900,reason:'ไม่เหมาะ - ไม่มี telephoto'},
+{name:'iPhone Air',price:34900,reason:'ไม่เหมาะ - ไม่มี telephoto'},
+{name:'iPhone 17 Pro',price:38900,reason:'ดีที่สุด - มี 8× telephoto, ProRes RAW'},
+{name:'iPad Pro M5',price:35900,reason:'ไม่เหมาะ - ไม่ใช่กล้อง'}
+],bestProduct:2,
+pitches:[
+'iPhone 17 Pro มีกล้อง 48MP ถ่ายสวยมาก ราคา 38,900 บาท',
+'iPhone 17 Pro มี 8× telephoto zoom ถ่าย ProRes RAW ได้ เหมาะกับช่างภาพมืออาชีพ ราคา 38,900 บาท',
+'iPhone 17 Pro เป็นรุ่นท็อปสุด มีทุกอย่างครบ'
+],bestPitch:1},
+{id:3,name:'คุณแม่สมศรี',avatar:'👵',job:'แม่บ้าน 52 ปี',budget:10000,needs:'โทรหาลูก + ติดตามสุขภาพ',concern:'ไม่เก่งเทคโนโลยี',
+analysis:['ต้องการอุปกรณ์ใช้งานง่าย','งบประมาณจำกัดมาก','ต้องการติดตามสุขภาพ','ไม่ต้องการฟีเจอร์ซับซ้อน','ต้องการ Apple Watch'],
+correctAnalysis:[0,2,4],
+products:[
+{name:'Apple Watch Series 11',price:13900,reason:'ดี แต่เกินงบ'},
+{name:'Apple Watch SE 3',price:8900,reason:'ดีที่สุด - ราคาพอดี ใช้งานง่าย ติดตามสุขภาพได้'},
+{name:'Apple Watch Ultra 3',price:28900,reason:'ไม่เหมาะ - เกินงบมาก ซับซ้อนเกินไป'},
+{name:'AirPods Pro 3',price:8990,reason:'ไม่เหมาะ - ไม่ใช่ watch'}
+],bestProduct:1,
+pitches:[
+'Apple Watch SE 3 ราคา 8,900 บาท ใช้งานง่าย โทรได้ ติดตามสุขภาพได้ครบ เหมาะกับคุณแม่',
+'Apple Watch SE 3 เป็นนาฬิกาอัจฉริยะ มีฟีเจอร์เยอะมาก',
+'Apple Watch Ultra 3 ดีที่สุด มีทุกอย่าง'
+],bestPitch:0},
+{id:4,name:'คุณโอม',avatar:'👨‍💼',job:'PM บริษัท',budget:55000,needs:'ประชุม Zoom ทั้งวัน multitask',concern:'แบตต้องอยู่ทั้งวัน',
+analysis:['ต้องการแบตเตอรี่อึด','ต้องการ multitask','งบประมาณเพียงพอ','ต้องการ MacBook','ไม่ต้องการสเปคสูงมาก'],
+correctAnalysis:[0,1,3],
+products:[
+{name:'MacBook Neo',price:20900,reason:'ดี แต่สเปคต่ำไป'},
+{name:'MacBook Air M4',price:34900,reason:'ดีที่สุด - 18hr battery, 2 displays, ประชุมได้ทั้งวัน'},
+{name:'MacBook Pro M5',price:55900,reason:'ดี แต่เกินงบเล็กน้อย'},
+{name:'iPad Pro M5',price:35900,reason:'ไม่เหมาะ - ไม่ใช่ MacBook'}
+],bestProduct:1,
+pitches:[
+'MacBook Air M4 ราคา 34,900 บาท มีแบตเตอรี่ 18 ชั่วโมง รองรับ 2 จอ ประชุมได้ทั้งวัน',
+'MacBook Air M4 เป็น Mac ที่ดี มีสเปคสูง',
+'MacBook Pro M5 ดีที่สุด แต่ราคาสูงหน่อย'
+],bestPitch:0},
+{id:5,name:'น้องบิ๊ก',avatar:'💪',job:'Gen Z สายฟิต',budget:9000,needs:'ออกกำลังกาย heart rate',concern:'ต้องการ heart rate แม่นยำ',
+analysis:['ต้องการติด heart rate','งบประมาณจำกัด','ต้องการใช้ขณะออกกำลังกาย','ไม่ต้องการ Apple Watch','ต้องการ AirPods'],
+correctAnalysis:[0,2,4],
+products:[
+{name:'Apple Watch SE 3',price:8900,reason:'ดี แต่ไม่ใช่ AirPods'},
+{name:'AirPods 4',price:4490,reason:'ไม่เหมาะ - ไม่มี heart rate'},
+{name:'AirPods Pro 3',price:8990,reason:'ดีที่สุด - heart rate ครั้งแรกใน AirPods ราคาพอดี'},
+{name:'AirPods Max 2',price:20900,reason:'ไม่เหมาะ - เกินงบมาก ไม่เหมาะออกกำลังกาย'}
+],bestProduct:2,
+pitches:[
+'AirPods Pro 3 ราคา 8,990 บาท มี heart rate sensor ครั้งแรกใน AirPods เหมาะกับการออกกำลังกาย',
+'AirPods Pro 3 เป็นหูฟังไร้สาย มีเสียงดี',
+'Apple Watch SE 3 ดีกว่า มี heart rate แม่นยำกว่า'
+],bestPitch:0}
+];
+let state={player:'',customerIndex:0,step:0,score:0,correct:0,timeLeft:900,timer:null,answers:[]};
+function startGame(){
+const name=document.getElementById('playerName').value.trim();
+if(!name){alert('กรุณากรอกชื่อ');return}
+state.player=name;
+document.getElementById('start').classList.add('hidden');
+document.getElementById('game').classList.remove('hidden');
+loadCustomer();
+startTimer();
+}
+function startTimer(){
+state.timer=setInterval(()=>{
+state.timeLeft--;
+const m=Math.floor(state.timeLeft/60);
+const s=state.timeLeft%60;
+const el=document.getElementById('timer');
+el.textContent=m+':'+s.toString().padStart(2,'0');
+if(state.timeLeft<=60)el.classList.add('warning');
+if(state.timeLeft<=0){clearInterval(state.timer);endGame()}
+},1000);
+}
+function loadCustomer(){
+if(state.customerIndex>=5){endGame();return}
+state.step=0;
+state.answers=[];
+showStep();
+}
+function showStep(){
+const c=CUSTOMERS[state.customerIndex];
+const content=document.getElementById('gameContent');
+let html='<div class="customer-card">';
+html+='<div class="customer-avatar">'+c.avatar+'</div>';
+html+='<div class="customer-name">'+c.name+'</div>';
+html+='<div class="customer-info">';
+html+='<strong>อาชีพ:</strong> '+c.job+'<br>';
+html+='<strong>งบประมาณ:</strong> <span class="price">฿'+c.budget.toLocaleString()+'</span><br>';
+html+='<strong>ความต้องการ:</strong> '+c.needs+'<br>';
+html+='<strong>ความกังวล:</strong> '+c.concern;
+html+='</div></div>';
+html+='<div class="progress-steps">';
+html+='<div class="step '+(state.step===0?'active':state.step>0?'completed':'')+'">1. วิเคราะห์</div>';
+html+='<div class="step '+(state.step===1?'active':state.step>1?'completed':'')+'">2. เลือกสินค้า</div>';
+html+='<div class="step '+(state.step===2?'active':state.step>2?'completed':'')+'">3. Pitch</div>';
+html+='</div>';
+if(state.step===0){
+html+='<div class="step-title">เลือกข้อที่ถูกต้อง 3 ข้อ:</div>';
+c.analysis.forEach((opt,i)=>{
+const selected=state.answers.includes(i);
+html+='<button class="option-btn '+(selected?'selected':'')+'" onclick="toggleAnalysis('+i+')">'+opt+'</button>';
+});
+html+='<button class="btn" onclick="submitAnalysis()" style="display:block;margin:25px auto">ยืนยัน</button>';
+}else if(state.step===1){
+html+='<div class="step-title">เลือกสินค้าที่เหมาะสมที่สุด:</div>';
+c.products.forEach((p,i)=>{
+html+='<button class="option-btn" onclick="selectProduct('+i+')">'+p.name+' <span class="price">฿'+p.price.toLocaleString()+'</span></button>';
+});
+}else if(state.step===2){
+html+='<div class="step-title">เลือก pitch ที่ดีที่สุด:</div>';
+c.pitches.forEach((p,i)=>{
+html+='<button class="option-btn" onclick="selectPitch('+i+')">'+p+'</button>';
+});
+}
+html+='<div class="feedback" id="feedback"></div>';
+content.innerHTML=html;
+}
+function toggleAnalysis(idx){
+const i=state.answers.indexOf(idx);
+if(i>-1)state.answers.splice(i,1);
+else if(state.answers.length<3)state.answers.push(idx);
+showStep();
+}
+function submitAnalysis(){
+if(state.answers.length!==3){alert('กรุณาเลือก 3 ข้อ');return}
+const c=CUSTOMERS[state.customerIndex];
+const correct=state.answers.filter(a=>c.correctAnalysis.includes(a)).length;
+const fb=document.getElementById('feedback');
+if(correct===3){
+fb.className='feedback show correct';
+fb.textContent='✓ ถูกต้อง! คุณวิเคราะห์ความต้องการได้ดีมาก';
+state.correct++;
+state.score+=10;
+}else{
+fb.className='feedback show wrong';
+fb.textContent='✗ ผิด - ควรเลือก: '+c.correctAnalysis.map(i=>c.analysis[i]).join(', ');
+}
+setTimeout(()=>{state.step++;showStep()},2000);
+}
+function selectProduct(idx){
+const c=CUSTOMERS[state.customerIndex];
+const btns=document.querySelectorAll('.option-btn');
+btns.forEach(b=>b.disabled=true);
+const fb=document.getElementById('feedback');
+if(idx===c.bestProduct){
+btns[idx].classList.add('correct');
+fb.className='feedback show correct';
+fb.textContent='✓ ถูกต้อง! '+c.products[idx].reason;
+state.correct++;
+state.score+=10;
+}else{
+btns[idx].classList.add('wrong');
+btns[c.bestProduct].classList.add('correct');
+fb.className='feedback show wrong';
+fb.textContent='✗ ผิด - '+c.products[idx].reason+' | ควรเลือก: '+c.products[c.bestProduct].name+' - '+c.products[c.bestProduct].reason;
+}
+setTimeout(()=>{state.step++;showStep()},3000);
+}
+function selectPitch(idx){
+const c=CUSTOMERS[state.customerIndex];
+const btns=document.querySelectorAll('.option-btn');
+btns.forEach(b=>b.disabled=true);
+const fb=document.getElementById('feedback');
+if(idx===c.bestPitch){
+btns[idx].classList.add('correct');
+fb.className='feedback show correct';
+fb.textContent='✓ ถูกต้อง! pitch นี้ชัดเจน เน้นจุดเด่นที่ตรงกับความต้องการ';
+state.correct++;
+state.score+=10;
+}else{
+btns[idx].classList.add('wrong');
+btns[c.bestPitch].classList.add('correct');
+fb.className='feedback show wrong';
+fb.textContent='✗ ผิด - pitch นี้ไม่ชัดเจนหรือไม่ตรงความต้องการ | ควรใช้: '+c.pitches[c.bestPitch];
+}
+setTimeout(()=>{state.customerIndex++;loadCustomer()},3000);
+}
+function endGame(){
+clearInterval(state.timer);
+const timeTaken=900-state.timeLeft;
+const accuracyScore=Math.round((state.correct/15)*1000);
+const speedScore=Math.round((state.timeLeft/900)*600);
+const perfectBonus=state.correct===15?200:0;
+const finalScore=Math.round(accuracyScore+speedScore+perfectBonus);
+document.getElementById('game').classList.add('hidden');
+document.getElementById('end').classList.remove('hidden');
+document.getElementById('finalScore').textContent=finalScore;
+let html='<h3>📊 Sales Coach Report</h3>';
+html+='<div class="report-item"><strong>ความแม่นยำ:</strong> '+state.correct+'/15 ('+Math.round((state.correct/15)*100)+'%)</div>';
+html+='<div class="report-item"><strong>เวลาที่ใช้:</strong> '+Math.floor(timeTaken/60)+':'+((timeTaken%60).toString().padStart(2,'0'))+'</div>';
+html+='<div class="report-item"><strong>คะแนนความแม่นยำ:</strong> '+accuracyScore+'</div>';
+html+='<div class="report-item"><strong>คะแนนความเร็ว:</strong> '+speedScore+'</div>';
+html+='<div class="report-item"><strong>โบนัสเพอร์เฟค:</strong> '+perfectBonus+'</div>';
+document.getElementById('report').innerHTML=html;
+let scores=JSON.parse(localStorage.getItem('appleTrainingScores')||'[]');
+scores.push({player:state.player,game:'Customer Journey',correct:state.correct,total:15,timeTaken,timeLimit:900,streak:0,score:finalScore,date:Date.now()});
+localStorage.setItem('appleTrainingScores',JSON.stringify(scores));
+}
+</script>
+</body>
+</html>

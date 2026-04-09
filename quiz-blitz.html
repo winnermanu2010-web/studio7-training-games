@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Blitz - Apple Training</title>
+    <link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Sarabun', -apple-system, sans-serif;
+            background: linear-gradient(135deg, #f5f5f7 0%, #e8e8ed 100%);
+            min-height: 100vh; padding: 20px;
+        }
+        .container { max-width: 800px; margin: 0 auto; }
+        .card {
+            background: white; border-radius: 20px; padding: 40px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.1);
+        }
+        h1 { text-align: center; color: #1d1d1f; margin-bottom: 20px; }
+        .input { width: 100%; padding: 12px; font-size: 16px; border: 2px solid #d2d2d7; border-radius: 8px; margin-bottom: 15px; }
+        .btn {
+            background: linear-gradient(135deg, #0071e3 0%, #005bb5 100%);
+            color: white; border: none; padding: 14px 32px; font-size: 16px;
+            border-radius: 10px; cursor: pointer; font-weight: 600;
+        }
+        .btn:hover { transform: translateY(-2px); }
+        .timer { font-size: 24px; font-weight: 700; color: #0071e3; text-align: center; margin: 20px 0; }
+        .timer.warning { color: #ff3b30; animation: pulse 0.5s infinite; }
+        @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+        .question { font-size: 22px; margin: 20px 0; }
+        .answer-btn {
+            display: block; width: 100%; padding: 15px; margin: 10px 0;
+            background: white; border: 2px solid #d2d2d7; border-radius: 10px;
+            cursor: pointer; text-align: left; font-size: 15px;
+        }
+        .answer-btn:hover { border-color: #0071e3; }
+        .answer-btn.correct { background: #34c759; color: white; }
+        .answer-btn.wrong { background: #ff3b30; color: white; }
+        .score { font-size: 48px; font-weight: 700; color: #0071e3; text-align: center; margin: 20px 0; }
+        .hidden { display: none; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>🎯 Quiz Blitz</h1>
+            <div id="start">
+                <input type="text" id="playerName" class="input" placeholder="กรอกชื่อของคุณ">
+                <button class="btn" onclick="startGame()">เริ่มเกม</button>
+                <p style="text-align:center;margin-top:20px;color:#86868b;">
+                    <a href="index.html" style="color:#0071e3;">← กลับหน้าหลัก</a>
+                </p>
+            </div>
+            <div id="game" class="hidden">
+                <div class="timer" id="timer">10:00</div>
+                <div class="question" id="question"></div>
+                <div id="answers"></div>
+            </div>
+            <div id="end" class="hidden">
+                <div class="score" id="finalScore">0</div>
+                <p style="text-align:center;font-size:18px;color:#86868b;">คะแนนรวม</p>
+                <button class="btn" onclick="location.reload()" style="display:block;margin:20px auto;">เล่นอีกครั้ง</button>
+                <p style="text-align:center;margin-top:20px;">
+                    <a href="index.html" style="color:#0071e3;">← กลับหน้าหลัก</a>
+                </p>
+            </div>
+        </div>
+    </div>
+    <script>
+        const QUESTIONS = [
+            { q: 'iPhone 17 Pro ใช้ชิปอะไร?', a: ['A17 Pro', 'A18 Pro', 'M3', 'A16'], c: 1 },
+            { q: 'MacBook Air M3 มีแบตเตอรี่กี่ชั่วโมง?', a: ['15', '18', '20', '22'], c: 1 },
+            { q: 'Apple Watch Ultra 2 ขนาดเท่าไร?', a: ['45mm', '49mm', '41mm', '44mm'], c: 1 },
+            { q: 'iPad Pro M4 ใช้จอแบบไหน?', a: ['LCD', 'OLED', 'Mini-LED', 'Retina'], c: 1 },
+            { q: 'AirPods Pro 2 มีฟีเจอร์อะไรพิเศษ?', a: ['Spatial Audio', 'ANC', 'Adaptive Audio', 'ทั้งหมด'], c: 3 },
+            { q: 'Vision Pro ใช้จอแบบไหน?', a: ['OLED', 'Micro-OLED', 'LCD', 'Mini-LED'], c: 1 },
+            { q: 'Mac mini M2 ราคาเริ่มต้นเท่าไร?', a: ['$499', '$599', '$699', '$799'], c: 1 },
+            { q: 'iPhone 16 Pro มีกล้องกี่ตัว?', a: ['2', '3', '4', '5'], c: 1 },
+            { q: 'Apple Watch Series 9 มีฟีเจอร์อะไรใหม่?', a: ['Double Tap', 'Always-On', 'ECG', 'Fall Detection'], c: 0 },
+            { q: 'MacBook Pro 14" ใช้ชิปอะไรได้บ้าง?', a: ['M3', 'M3 Pro', 'M3 Max', 'ทั้งหมด'], c: 3 },
+            { q: 'iPad Air M2 ราคาเริ่มต้นเท่าไร?', a: ['$499', '$549', '$599', '$649'], c: 2 },
+            { q: 'AirPods Max ราคาเท่าไร?', a: ['$449', '$499', '$549', '$599'], c: 2 },
+            { q: 'HomePod มีเทคโนโลยีเสียงอะไร?', a: ['Dolby Atmos', 'Spatial Audio', 'Surround', 'Hi-Res'], c: 1 },
+            { q: 'Apple TV 4K ใช้ชิปอะไร?', a: ['A13', 'A14', 'A15', 'A16'], c: 2 },
+            { q: 'iPhone 16 มีปุ่มใหม่อะไร?', a: ['Action Button', 'Camera Control', 'Volume', 'Power'], c: 1 },
+            { q: 'MacBook Air M3 มีขนาดจอไหนบ้าง?', a: ['13"', '15"', '13" และ 15"', '14"'], c: 2 },
+            { q: 'Apple Pencil Pro ราคาเท่าไร?', a: ['$99', '$129', '$149', '$199'], c: 1 },
+            { q: 'iCloud+ มีฟีเจอร์อะไรพิเศษ?', a: ['Private Relay', 'Hide My Email', 'HomeKit Secure Video', 'ทั้งหมด'], c: 3 },
+            { q: 'Mac Studio ใช้ชิปอะไรได้บ้าง?', a: ['M2 Max', 'M2 Ultra', 'ทั้งสองแบบ', 'M3'], c: 2 },
+            { q: 'Apple Watch SE ราคาเริ่มต้นเท่าไร?', a: ['$249', '$279', '$299', '$329'], c: 0 }
+        ];
+        
+        let state = { player: '', qIndex: 0, score: 0, correct: 0, streak: 0, maxStreak: 0, timeLeft: 600, timer: null, startTime: 0 };
+        
+        function startGame() {
+            const name = document.getElementById('playerName').value.trim();
+            if (!name) { alert('กรุณากรอกชื่อ'); return; }
+            state.player = name;
+            state.startTime = Date.now();
+            document.getElementById('start').classList.add('hidden');
+            document.getElementById('game').classList.remove('hidden');
+            loadQuestion();
+            startTimer();
+        }
+        
+        function startTimer() {
+            state.timer = setInterval(() => {
+                state.timeLeft--;
+                const m = Math.floor(state.timeLeft / 60);
+                const s = state.timeLeft % 60;
+                const el = document.getElementById('timer');
+                el.textContent = `${m}:${s.toString().padStart(2, '0')}`;
+                if (state.timeLeft <= 60) el.classList.add('warning');
+                if (state.timeLeft <= 0) { clearInterval(state.timer); endGame(); }
+            }, 1000);
+        }
+        
+        function loadQuestion() {
+            if (state.qIndex >= 20) { endGame(); return; }
+            const q = QUESTIONS[state.qIndex];
+            document.getElementById('question').textContent = `${state.qIndex + 1}/20: ${q.q}`;
+            const html = q.a.map((ans, i) => 
+                `<button class="answer-btn" onclick="answer(${i})">${ans}</button>`
+            ).join('');
+            document.getElementById('answers').innerHTML = html;
+        }
+        
+        function answer(idx) {
+            const q = QUESTIONS[state.qIndex];
+            const btns = document.querySelectorAll('.answer-btn');
+            btns.forEach(b => b.disabled = true);
+            
+            if (idx === q.c) {
+                btns[idx].classList.add('correct');
+                let pts = 100;
+                state.correct++;
+                state.streak++;
+                state.maxStreak = Math.max(state.maxStreak, state.streak);
+                if (state.streak >= 3) pts = 150;
+                state.score += pts;
+            } else {
+                btns[idx].classList.add('wrong');
+                btns[q.c].classList.add('correct');
+                state.streak = 0;
+            }
+            
+            setTimeout(() => { state.qIndex++; loadQuestion(); }, 1500);
+        }
+        
+        function endGame() {
+            clearInterval(state.timer);
+            const timeTaken = 600 - state.timeLeft;
+            const accuracyScore = Math.round((state.correct / 20) * 1000);
+            const speedScore = Math.round((state.timeLeft / 600) * 600);
+            const streakBonus = state.maxStreak >= 3 ? state.maxStreak * 15 : 0;
+            const perfectBonus = state.correct === 20 ? 200 : 0;
+            const finalScore = Math.round(accuracyScore + speedScore + streakBonus + perfectBonus);
+            
+            document.getElementById('game').classList.add('hidden');
+            document.getElementById('end').classList.remove('hidden');
+            document.getElementById('finalScore').textContent = finalScore;
+            
+            let scores = JSON.parse(localStorage.getItem('appleTrainingScores') || '[]');
+            scores.push({
+                player: state.player,
+                game: 'Quiz Blitz',
+                correct: state.correct,
+                total: 20,
+                timeTaken,
+                timeLimit: 600,
+                streak: state.maxStreak,
+                score: finalScore,
+                date: Date.now()
+            });
+            localStorage.setItem('appleTrainingScores', JSON.stringify(scores));
+        }
+    </script>
+</body>
+</html>
